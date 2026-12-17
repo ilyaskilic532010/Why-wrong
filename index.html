@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Wrong? Find the idea behind your mistake</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600&family=Patrick+Hand&family=Space+Grotesk:wght@400;700&display=swap">
+<style>
+:root{--paper:#f7f9fc;--grid:#dde6f2;--ink:#17233d;--blue:#2448c8;--red:#c4233c;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:var(--paper) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 32px}
+main{max-width:640px;margin:auto;padding:40px 20px}
+h1{font-size:2.6rem;margin:0}
+section{background:var(--card);border-left:3px solid var(--red);padding:20px;margin-top:24px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+textarea,input{width:100%;font:inherit;padding:10px;border:2px solid var(--grid);border-radius:6px}
+button{font:inherit;font-weight:700;margin-top:16px;padding:12px 20px;border:0;border-radius:6px;background:var(--blue);color:#fff;cursor:pointer}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pen{font:600 1.7rem/1.3 Caveat,cursive;color:var(--red)}
+.step{text-decoration:underline wavy var(--red)}
+.q{white-space:pre-wrap;font-weight:700}
+[data-theme=board]{--paper:#1f4a3a;--ink:#f4f7f2;--card:#173a2d;--red:#ffd75e;--blue:#ffd75e}
+[data-theme=board] body{background:var(--paper);font-family:"Patrick Hand",cursive;font-size:20px}
+[data-theme=board] section{border:2px dashed #a9c4b6}
+[data-theme=board] button{color:#17233d}
+[data-theme=board] textarea,[data-theme=board] input{background:#12301f;color:#f4f7f2;border-color:#7fa392}
+[data-theme=board] .pen{font-family:"Patrick Hand",cursive}
+[data-theme=digital]{--paper:#0c1022;--ink:#eef1ff;--card:#161c38;--red:#5ee7ff;--blue:#7c5cff}
+[data-theme=digital] body{background:radial-gradient(circle at 80% 0,#2a1f66,transparent 55%) fixed,var(--paper);font-family:"Space Grotesk",sans-serif}
+[data-theme=digital] section{border:1px solid #38427a;border-radius:24px}
+[data-theme=digital] button{border-radius:999px}
+[data-theme=digital] textarea,[data-theme=digital] input{background:#0e1330;color:var(--ink);border-color:#38427a;border-radius:14px}
+[data-theme=digital] .pen{font:700 1.35rem/1.35 "Space Grotesk",sans-serif}
+#themes{display:flex;flex-wrap:wrap;gap:4px;width:fit-content;padding:4px;border:2px solid var(--red);border-radius:999px;background:var(--card);margin-bottom:24px}
+#themes button{margin:0;padding:10px 16px;min-height:44px;font-size:.9rem;border-radius:999px;background:transparent;color:var(--ink)}
+#themes button[aria-pressed=true]{background:var(--blue);color:#fff}
+[data-theme=board] #themes button[aria-pressed=true]{color:#17233d}
+</style>
+</head>
+<body>
+<main>
+<div id="themes" role="group" aria-label="Theme"></div>
+<h1 data-t="title">Why wrong?</h1>
+<p data-t="intro">Don’t just get the answer. Find the idea that tripped you up, then beat it.</p>
+<section id="start">
+  <label for="question" data-t="q">The question</label>
+  <textarea id="question" rows="2" placeholder="1/2 + 1/3 = ?"></textarea>
+  <label for="work" data-t="work">How you solved it</label>
+  <textarea id="work" rows="3" placeholder="1+1 = 2, 2+3 = 5, so 2/5"></textarea>
+  <label for="photo" data-t="photo">Or add a photo of your work</label>
+  <input id="photo" type="file" accept="image/*">
+  <button id="go" data-t="go">Find my mistake</button>
+</section>
+<div id="log" aria-live="polite"></div>
+<p id="status" role="status"></p>
+<p><small data-t="note">AI can be wrong. Check important work with your teacher. Don’t include personal information.</small></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const L = {"en": {"title": "Why wrong?", "intro": "Don’t just get the answer. Find the idea that tripped you up, then beat it.", "q": "The question", "work": "How you solved it", "photo": "Or add a photo of your work", "go": "Find my mistake", "retry": "Try again", "check": "Check", "try": "Now try a new one", "ans": "Your answer", "beaten": "✓ Misconception beaten! ", "hint": "Hint: ", "think": "Thinking…", "fail": "No answer this time. Wait a minute and try again.", "need": "Write the question and your solution, or add a photo.", "badphoto": "Could not read that photo. Try a JPG or PNG.", "note": "AI can be wrong. Check important work with your teacher. Don’t include personal information."}, "tr": {"title": "Neden yanlış?", "intro": "Sadece cevabı alma. Seni yanıltan fikri bul ve onu yen.", "q": "Soru", "work": "Nasıl çözdün?", "photo": "Ya da çözümünün fotoğrafını ekle", "go": "Hatamı bul", "retry": "Tekrar dene", "check": "Kontrol et", "try": "Şimdi yeni bir soru dene", "ans": "Cevabın", "beaten": "✓ Yanılgıyı yendin! ", "hint": "İpucu: ", "think": "Düşünüyor…", "fail": "Bu sefer cevap gelmedi. Biraz bekleyip tekrar dene.", "need": "Soruyu ve çözümünü yaz ya da fotoğraf ekle.", "badphoto": "Fotoğraf okunamadı. JPG ya da PNG dene.", "note": "Yapay zekâ hata yapabilir. Önemli çalışmaları öğretmeninle kontrol et. Kişisel bilgi yazma."}, "es": {"title": "¿Por qué está mal?", "intro": "No te quedes solo con la respuesta. Encuentra la idea que te confundió y supérala.", "q": "La pregunta", "work": "Cómo la resolviste", "photo": "O añade una foto de tu trabajo", "go": "Encontrar mi error", "retry": "Inténtalo de nuevo", "check": "Comprobar", "try": "Prueba con una nueva", "ans": "Tu respuesta", "beaten": "✓ ¡Error superado! ", "hint": "Pista: ", "think": "Pensando…", "fail": "No hubo respuesta. Espera un minuto e inténtalo otra vez.", "need": "Escribe la pregunta y tu solución, o añade una foto.", "badphoto": "No se pudo leer la foto. Prueba con JPG o PNG.", "note": "La IA puede equivocarse. Consulta lo importante con tu profesor. No incluyas datos personales."}, "fr": {"title": "Pourquoi c’est faux ?", "intro": "Ne cherche pas seulement la réponse. Trouve l’idée qui t’a piégé, puis dépasse-la.", "q": "La question", "work": "Comment tu l’as résolue", "photo": "Ou ajoute une photo de ton travail", "go": "Trouver mon erreur", "retry": "Réessayer", "check": "Vérifier", "try": "Essaie-en une nouvelle", "ans": "Ta réponse", "beaten": "✓ Erreur surmontée ! ", "hint": "Indice : ", "think": "Réflexion…", "fail": "Pas de réponse cette fois. Attends une minute et réessaie.", "need": "Écris la question et ta solution, ou ajoute une photo.", "badphoto": "Photo illisible. Essaie un JPG ou un PNG.", "note": "L’IA peut se tromper. Vérifie le travail important avec ton professeur. N’indique pas d’informations personnelles."}, "de": {"title": "Warum falsch?", "intro": "Hol dir nicht nur die Antwort. Finde den Denkfehler und überwinde ihn.", "q": "Die Frage", "work": "So hast du sie gelöst", "photo": "Oder füge ein Foto deiner Lösung hinzu", "go": "Meinen Fehler finden", "retry": "Noch einmal versuchen", "check": "Prüfen", "try": "Jetzt eine neue Aufgabe", "ans": "Deine Antwort", "beaten": "✓ Denkfehler überwunden! ", "hint": "Tipp: ", "think": "Überlegt…", "fail": "Diesmal keine Antwort. Warte eine Minute und versuche es erneut.", "need": "Schreib die Frage und deine Lösung oder füge ein Foto hinzu.", "badphoto": "Foto nicht lesbar. Versuche JPG oder PNG.", "note": "KI kann sich irren. Prüfe Wichtiges mit deiner Lehrkraft. Gib keine persönlichen Daten an."}};
+const lang = (navigator.language || "en").slice(0, 2).toLowerCase();
+const code = L[lang] ? lang : "en";
+const T = L[code];
+document.documentElement.lang = code;
+document.title = T.title;
+document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = T[el.dataset.t]));
+
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+
+const NAMES = { en: ["Notebook", "Chalkboard", "Digital"], tr: ["Defter", "Kara tahta", "Dijital"], es: ["Cuaderno", "Pizarra", "Digital"], fr: ["Cahier", "Tableau", "Numérique"], de: ["Heft", "Tafel", "Digital"] }[code];
+const IDS = ["notebook", "board", "digital"];
+function setTheme(id) {
+  document.documentElement.dataset.theme = id;
+  [...$("themes").children].forEach((b, i) => b.setAttribute("aria-pressed", IDS[i] === id));
+  try { localStorage.setItem("theme", id); } catch {}
+}
+IDS.forEach((id, i) => { add($("themes"), "button", NAMES[i]).onclick = () => setTheme(id); });
+let saved;
+try { saved = localStorage.getItem("theme"); } catch {}
+setTheme(IDS.includes(saved) ? saved : "notebook");
+
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = bmp.width * k; c.height = bmp.height * k;
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.8).split(",")[1];
+}
+
+async function ask(button, step, data, image) {
+  button.disabled = true;
+  $("status").textContent = T.think;
+  try {
+    const res = await fetch("/api/ai", { method: "POST", body: JSON.stringify({ step, data: { ...data, browserLanguage: navigator.language }, image }) });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error);
+    $("status").textContent = "";
+    return out;
+  } catch (e) {
+    $("status").textContent = T.fail;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function answerBox(parent, label, onSend) {
+  add(parent, "label", label);
+  const box = add(parent, "textarea", "");
+  box.setAttribute("aria-label", label);
+  const btn = add(parent, "button", T.check);
+  btn.onclick = () => box.value.trim() && onSend(box.value, btn, box);
+}
+
+function practice(question, misconception) {
+  const s = add($("log"), "section", "");
+  add(s, "p", T.try);
+  add(s, "p", question, "q");
+  const fb = document.createElement("p");
+  answerBox(s, T.ans, async (answer, btn) => {
+    const r = await ask(btn, "check", { question, misconception, answer });
+    if (!r) return;
+    fb.textContent = (r.fixed ? T.beaten : "") + r.feedback;
+    fb.className = "pen";
+    if (r.fixed) btn.disabled = true;
+  });
+  s.append(fb);
+}
+
+$("go").onclick = async () => {
+  const question = $("question").value.trim();
+  const work = $("work").value.trim();
+  const file = $("photo").files[0];
+  if (!file && !(question && work)) {
+    $("status").textContent = T.need;
+    return;
+  }
+  let image;
+  try { image = file ? await shrink(file) : undefined; }
+  catch { $("status").textContent = T.badphoto; return; }
+  const d = await ask($("go"), "diagnose", { question, work }, image);
+  if (!d) return;
+  $("log").textContent = "";
+  const s = add($("log"), "section", "");
+  const step = add(s, "p", d.wrongStep, "step");
+  const idea = add(s, "p", d.misconception, "pen");
+  if (d.correct) return;
+  const hint = add(s, "p", T.hint + d.hint);
+  let current = d.misconception;
+  const fb = document.createElement("p");
+  answerBox(s, T.retry, async (answer, btn) => {
+    const r = await ask(btn, "retry", { question: d.question || question, work: answer, previousMistake: current });
+    if (!r) return;
+    fb.textContent = r.feedback;
+    step.textContent = r.fixed ? "" : r.wrongStep;
+    idea.textContent = r.fixed ? "" : r.misconception;
+    hint.hidden = true;
+    if (r.fixed) { btn.disabled = true; practice(r.newQuestion, current); }
+    else current = r.misconception || current;
+  });
+  s.append(fb);
+};
+</script>
+</body>
+</html>
